@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vėjas Studio — Svetainių dizainas ir kūrimas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="#pradzia" class="brand">Vėjas Studio<span class="brand-dot">.</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Atidaryti meniu" aria-expanded="false">
+        <span></span>
+        <span></span>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#darbai">Darbai</a>
+        <a href="#apie">Apie mane</a>
+        <a href="#kainos">Kainos</a>
+        <a href="#duk">DUK</a>
+        <a href="#kontaktai" class="nav-cta">Susisiekti</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="pradzia">
+    <!-- Hero -->
+    <section class="hero container">
+      <p class="eyebrow">Nepriklausoma svetainių dizaino studija · Vilnius</p>
+      <h1>Kuriu aiškias ir šiltas svetaines smulkiam verslui bei kūrėjams.</h1>
+      <p class="hero-lead">
+        Dirbu vienas — be tarpininkų ir sudėtingų procesų. Padeda susisteminti turinį, sukuria
+        apgalvotą dizainą ir paleidžia greitą svetainę, kurią lengva prižiūrėti.
+      </p>
+      <div class="hero-actions">
+        <a href="#darbai" class="btn btn-primary">Peržiūrėti darbus</a>
+        <a href="#kontaktai" class="btn btn-text">Aptarti projektą →</a>
+      </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="darbai" class="section container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Atrinkti projektai</p>
+          <h2>Svetainių dizainai</h2>
+        </div>
+        <div class="filters" role="tablist" aria-label="Projektų filtrai">
+          <button class="filter-btn active" data-filter="all">Visi</button>
+          <button class="filter-btn" data-filter="verslui">Verslui</button>
+          <button class="filter-btn" data-filter="parduotuve">El. parduotuvės</button>
+          <button class="filter-btn" data-filter="portfolio">Portfolio</button>
+        </div>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid">
+        <!-- Generuojama per script.js -->
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="apie" class="section section-alt">
+      <div class="container about-grid">
+        <div>
+          <p class="eyebrow">Apie mane</p>
+          <h2>Paprastas bendradarbiavimas nuo idėjos iki paleidimo.</h2>
+        </div>
+        <div class="about-copy">
+          <p>
+            Esu Mantas, kuriu svetaines daugiau nei 6 metus. Tikiu, kad gera svetainė neturi rėkti
+            efektais — ji turi ramiai paaiškinti, ką darai, kelti pasitikėjimą ir padėti klientui
+            susisiekti ar nusipirkti.
+          </p>
+          <p>
+            Kadangi dirbu pats vienas, visas komunikavimas vyksta tiesiogiai su manimi. Per mėnesį
+            imuosi tik 2–3 projektų, todėl kiekvienam skiriu pakankamai dėmesio.
+          </p>
+          <div class="about-meta">
+            <div>
+              <strong>24+</strong>
+              <span>įgyvendinti projektai</span>
+            </div>
+            <div>
+              <strong>2–4 sav.</strong>
+              <span>vidutinė trukmė</span>
+            </div>
+            <div>
+              <strong>100%</strong>
+              <span>tiesioginis ryšys</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="kainos" class="section container">
+      <div class="section-head-simple">
+        <p class="eyebrow">Kainodara</p>
+        <h2>Aiškūs paketai be paslėptų mokesčių</h2>
+      </div>
+
+      <div class="pricing-list">
+        <article class="pricing-row">
+          <div class="pricing-info">
+            <h3>Vieno puslapio svetainė</h3>
+            <p>Puikiai tinka paslaugoms pristatyti, naujai idėjai arba vizitinei kortelei internete.</p>
+          </div>
+          <div class="pricing-meta">
+            <span class="price">nuo 450 €</span>
+            <button class="btn btn-outline select-package" data-package="Vieno puslapio svetainė (nuo 450 €)">
+              Pasirinkti
+            </button>
+          </div>
+        </article>
+
+        <article class="pricing-row">
+          <div class="pricing-info">
+            <h3>Verslo svetainė (3–6 puslapiai)</h3>
+            <p>Išsami svetainė su paslaugų aprašymais, darbų galerija, DUK ir patogia kontaktų forma.</p>
+          </div>
+          <div class="pricing-meta">
+            <span class="price">nuo 850 €</span>
+            <button class="btn btn-outline select-package" data-package="Verslo svetainė (nuo 850 €)">
+              Pasirinkti
+            </button>
+          </div>
+        </article>
+
+        <article class="pricing-row">
+          <div class="pricing-info">
+            <h3>Dizaino sistema / El. parduotuvė</h3>
+            <p>Individualus dizainas produktų katalogui, krepšeliui ir patogiam atsiskaitymui.</p>
+          </div>
+          <div class="pricing-meta">
+            <span class="price">nuo 1400 €</span>
+            <button class="btn btn-outline select-package" data-package="El. parduotuvė / Dizaino sistema (nuo 1400 €)">
+              Pasirinkti
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="duk" class="section section-alt">
+      <div class="container faq-layout">
+        <div>
+          <p class="eyebrow">DUK</p>
+          <h2>Dažniausi klausimai</h2>
+        </div>
+        <div class="faq-list" id="faqList">
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              <span>Ar padedate paruošti tekstus ir struktūrą?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Taip. Prieš pradedant dizainą kartu susirašome, ką svarbiausia pasakyti klientui, ir sudėliojame aiškią puslapio struktūrą.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              <span>Kiek laiko užtrunka sukurti svetainę?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Vieno puslapio svetainė dažniausiai paruošiama per 1–2 savaites, o didesnė verslo svetainė — per 3–4 savaites.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              <span>Ar svetainė veiks telefonuose?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Taip, kiekvienas dizainas kuriamas taip, kad patogiai atrodytų ir veiktų tiek telefonuose, tiek planšetėse ar dideliuose ekranuose.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              <span>Ar galima svetainę paleisti nemokamai per GitHub Pages?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Taip. Statinėms HTML/CSS/JS svetainėms tai puikus ir nemokamas sprendimas, o vėliau galima prijungti ir nuosavą domeną.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="kontaktai" class="section container">
+      <div class="contact-grid">
+        <div>
+          <p class="eyebrow">Kontaktai</p>
+          <h2>Papasakok apie savo projektą</h2>
+          <p class="contact-note">
+            Atrašau per 1 darbo dieną. Jei patogiau, gali tiesiog parašyti el. laišką.
+          </p>
+          <div class="email-box">
+            <span id="emailText">labas@vejasstudio.lt</span>
+            <button class="copy-btn" id="copyEmailBtn" type="button">Kopijuoti</button>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="field">
+            <label for="name">Vardas</label>
+            <input type="text" id="name" name="name" placeholder="Tavo vardas" required />
+          </div>
+          <div class="field">
+            <label for="email">El. paštas</label>
+            <input type="email" id="email" name="email" placeholder="vardas@pavyzdys.lt" required />
+          </div>
+          <div class="field">
+            <label for="package">Pasirinktas paketas</label>
+            <select id="package" name="package">
+              <option value="Neapsisprendžiau">Dar neapsisprendžiau</option>
+              <option value="Vieno puslapio svetainė (nuo 450 €)">Vieno puslapio svetainė (nuo 450 €)</option>
+              <option value="Verslo svetainė (nuo 850 €)">Verslo svetainė (nuo 850 €)</option>
+              <option value="El. parduotuvė / Dizaino sistema (nuo 1400 €)">El. parduotuvė / Dizaino sistema (nuo 1400 €)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="message">Trumpai apie projektą</label>
+            <textarea id="message" name="message" rows="4" placeholder="Kokia tai svetainė, kada norėtum paleisti?" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Siųsti užklausą</button>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <span>© 2026 Vėjas Studio</span>
+    <span>Sukurta paprastai ir švariai · Vilnius</span>
+  </footer>
+
+  <!-- Case study modal -->
+  <div class="modal-backdrop" id="projectModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Uždaryti">×</button>
+      <p class="eyebrow" id="modalCategory"></p>
+      <h3 id="modalTitle"></h3>
+      <p class="modal-summary" id="modalSummary"></p>
+      <div class="modal-meta">
+        <div>
+          <strong>Metai</strong>
+          <span id="modalYear"></span>
+        </div>
+        <div>
+          <strong>Atlikti darbai</strong>
+          <span id="modalScope"></span>
+        </div>
+      </div>
+      <div class="modal-preview" id="modalPreview"></div>
+      <div class="modal-actions">
+        <a href="#kontaktai" class="btn btn-primary" id="modalCta">Noriu panašaus dizaino</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
