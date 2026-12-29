@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pilkieji Vartai: Amžinoji Kronika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --bg-card: #161922;
+      --bg-elev: #1e222e;
+      --border: #3a3226;
+      --border-soft: #2a2e3a;
+      --gold: #d4a359;
+      --gold-dim: #9b763d;
+      --parchment: #e9dfd0;
+      --muted: #9a958b;
+      --hp: #a83232;
+      --mp: #2f6294;
+      --xp: #b68a3e;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 50% 0%, #1c1915 0%, var(--bg) 55%, #090a0e 100%);
+      color: var(--parchment);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-serif-rpg {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.03em;
+    }
+
+    .rpg-panel {
+      background: linear-gradient(180deg, rgba(28, 30, 38, 0.94), rgba(18, 20, 27, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(212,163,89,0.12);
+      border-radius: 12px;
+    }
+
+    .rpg-btn {
+      background: linear-gradient(180deg, #2b2720, #1f1c17);
+      border: 1px solid var(--gold-dim);
+      color: var(--parchment);
+      border-radius: 8px;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .rpg-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #3a3225, #29231a);
+      transform: translateY(-1px);
+    }
+    .rpg-btn:active:not(:disabled) { transform: translateY(0); }
+    .rpg-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .rpg-btn-gold {
+      background: linear-gradient(180deg, #c9974c, #996d2c);
+      border: 1px solid #e6be7e;
+      color: #120e09;
+      font-weight: 700;
+      border-radius: 8px;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .rpg-btn-gold:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .rpg-btn-danger {
+      background: linear-gradient(180deg, #6e2626, #4a1919);
+      border: 1px solid #9e3f3f;
+      color: #f7e4e4;
+      border-radius: 8px;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .rpg-btn-danger:hover:not(:disabled) { filter: brightness(1.12); }
+
+    .bar-track {
+      background: #0b0c10;
+      border: 1px solid #2d2923;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { transition: width 0.35s ease; height: 100%; }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid transparent;
+      background: transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--parchment); background: rgba(212,163,89,0.08); }
+    .tab-btn.active {
+      color: var(--gold);
+      background: rgba(212,163,89,0.12);
+      border-color: var(--gold-dim);
+    }
+
+    .rarity-common { color: #d6d3cd; }
+    .rarity-rare { color: #6ea8fe; }
+    .rarity-epic { color: #c28ef2; }
+    .rarity-legendary { color: #f0b84c; }
+
+    .log-scroll::-webkit-scrollbar { width: 6px; }
+    .log-scroll::-webkit-scrollbar-track { background: #0e1015; }
+    .log-scroll::-webkit-scrollbar-thumb { background: #3b3327; border-radius: 99px; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake { animation: shake 0.32s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.25s ease; }
+
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: rgba(22, 20, 17, 0.96);
+      border: 1px solid var(--gold-dim);
+      color: var(--parchment);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      animation: fadeIn 0.2s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST PRANEŠIMAI -->
+  <div id="toastContainer" class="toast-box"></div>
+
+  <!-- MODALINIS LANGAS (Išsaugojimas / Importas / Eksportas / Naujas žaidimas) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="rpg-panel w-full max-w-lg p-5 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modalTitle" class="text-lg font-bold text-[#d4a359]">Langas</h3>
+        <button onclick="closeModal()" class="text-stone-400 hover:text-stone-200 text-xl px-2">&times;</button>
+      </div>
+      <div id="modalBody" class="text-sm text-stone-200 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- VEIKĖJO KŪRIMO EKRANAS -->
+  <section id="creationScreen" class="flex-1 flex items-center justify-center p-4">
+    <div class="rpg-panel w-full max-w-3xl p-6 sm:p-8 fade-in">
+      <div class="text-center mb-6">
+        <p class="text-xs uppercase tracking-[0.25em] text-[#d4a359] mb-2">Amžinoji Kronika</p>
+        <h1 class="text-3xl sm:text-5xl font-bold text-[#e9dfd0] mb-3">Pilkieji Vartai</h1>
+        <p class="text-sm sm:text-base text-stone-400 max-w-xl mx-auto">
+          Senovės sargybiniai krito, o už Pilkųjų Vartų pabudo migla. Sukurk savo herojų ir leiskis į šešių žemių kelionę, kuri lems karalystės likimą.
+        </p>
+      </div>
+
+      <div class="mb-5">
+        <label for="heroNameInput" class="block text-xs uppercase tracking-wider text-stone-400 mb-2">Herojaus vardas</label>
+        <input id="heroNameInput" type="text" maxlength="20" placeholder="Pvz., Aldas, Vėja, Kęstas..."
+          class="w-full bg-[#0e1015] border border-[#3a3226] focus:border-[#d4a359] outline-none rounded-lg px-4 py-3 text-base text-[#e9dfd0]" />
+      </div>
+
+      <div class="mb-6">
+        <p class="text-xs uppercase tracking-wider text-stone-400 mb-2">Pasirink klasę</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="classCards"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-between items-center">
+        <button id="continueSavedBtn" onclick="loadFromStorage(true)" class="hidden rpg-btn px-5 py-3 text-sm w-full sm:w-auto">
+          Tęsti išsaugotą kelionę
+        </button>
+        <button onclick="startNewHero()" class="rpg-btn-gold px-7 py-3 text-sm w-full sm:w-auto sm:ml-auto">
+          Pradėti kelionę
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGRINDINIS ŽAIDIMO EKRANAS -->
+  <div id="gameScreen" class="hidden flex-1 flex flex-col max-w-6xl w-full mx-auto px-2 sm:px-4 py-2 sm:py-3 gap-3">
+
+    <!-- VIRŠUTINIS HUD -->
+    <header class="rpg-panel p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full border border-[#d4a359] bg-[#1c1a15] flex items-center justify-center text-lg" id="hudClassIcon">⚔️</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="hudName" class="font-serif-rpg font-bold text-base sm:text-lg text-[#e9dfd0]">Herojus</span>
+              <span id="hudClass" class="text-xs px-2 py-0.5 rounded bg-[#2a241b] text-[#d4a359] border border-[#3a3226]">Karys</span>
+              <span class="text-xs text-stone-400">Lygis <b id="hudLevel" class="text-[#e9dfd0]">1</b></span>
+            </div>
+            <div class="text-[11px] text-stone-400 flex items-center gap-3 mt-0.5">
+              <span>Diena: <b id="hudDay" class="text-stone-200">1</b></span>
+              <span>Auksas: <b id="hudGold" class="text-[#d4a359]">0</b></span>
+              <span>Skeveldros: <b id="hudShards" class="text-[#8ab4f8]">0</b></span>
+              <span>Karma: <b id="hudKarma" class="text-stone-200">0</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleSound()" id="soundBtn" class="rpg-btn px-2.5 py-1.5 text-xs" title="Garsas">🔊</button>
+          <button onclick="openSaveModal()" class="rpg-btn px-2.5 py-1.5 text-xs">Išsaugoti</button>
+          <button onclick="confirmNewGame()" class="rpg-btn px-2.5 py-1.5 text-xs text-stone-300">Naujas</button>
+        </div>
+      </div>
+
+      <!-- JUOSTOS -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+        <div>
+          <div class="flex justify-between mb-0.5">
+            <span class="text-stone-300">Gyvybės (HP)</span>
+            <span id="hudHpText">100 / 100</span>
+          </div>
+          <div class="bar-track h-2.5"><div id="hudHpBar" class="bar-fill bg-[#b03535]" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-0.5">
+            <span class="text-stone-300" id="hudMpLabel">Mana</span>
+            <span id="hudMpText">50 / 50</span>
+          </div>
+          <div class="bar-track h-2.5"><div id="hudMpBar" class="bar-fill bg-[#346ca6]" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-0.5">
+            <span class="text-stone-300">Patirtis (XP)</span>
+            <span id="hudXpText">0 / 100</span>
+          </div>
+          <div class="bar-track h-2.5"><div id="hudXpBar" class="bar-fill bg-[#c49547]" style="width:0%"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGACIJOS SKIRTUKAI -->
+    <nav class="rpg-panel p-1.5 flex items-center gap-1 overflow-x-auto" id="mainNav">
+      <button class="tab-btn active" data-tab="explore" onclick="switchTab('explore')">Kelionė</button>
+      <button class="tab-btn" data-tab="combat" id="tabCombatBtn" onclick="switchTab('combat')">Kova</button>
+      <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')">Inventorius</button>
+      <button class="tab-btn" data-tab="skills" onclick="switchTab('skills')">Įgūdžiai <span id="pointsBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-[#d4a359] text-black text-[10px] font-bold">!</span></button>
+      <button class="tab-btn" data-tab="town" onclick="switchTab('town')">Miestas</button>
+      <button class="tab-btn" data-tab="journal" onclick="switchTab('journal')">Žurnalas</button>
+    </nav>
+
+    <!-- TURINYS -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-3 pb-4">
+      <section id="tabContent" class="lg:col-span-2 rpg-panel p-4 sm:p-5 fade-in"></section>
+
+      <!-- KRONIKOS ŽURNALAS (dešinėje) -->
+      <aside class="rpg-panel p-4 flex flex-col max-h-[520px] lg:max-h-none">
+        <div class="flex items-center justify-between border-b border-[#2a2e3a] pb-2 mb-3">
+          <h3 class="text-sm font-bold text-[#d4a359]">Kronikos įrašai</h3>
+          <span class="text-[11px] text-stone-400" id="regionShortLabel">Ramusis Kaimas</span>
+        </div>
+        <div id="chronicleLog" class="log-scroll flex-1 overflow-y-auto space-y-2 text-xs text-stone-300 pr-1 max-h-80 lg:max-h-[560px]"></div>
+      </aside>
+    </main>
+  </div>
+
+<script>
+// ============================================================
+// 1. GARSO SISTEMA (Web Audio API)
+// ============================================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playSfx(type) {
+  if (!soundEnabled) return;
+  try {
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'hit') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.14);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (type === 'crit') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.22);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+      osc.start(now); osc.stop(now + 0.24);
+    } else if (type === 'heal') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.linearRampToValueAtTime(620, now + 0.22);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === 'gold') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.setValueAtTime(1020, now + 0.06);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === 'level') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(392, now);
+      osc.frequency.setValueAtTime(494, now + 0.1);
+      osc.frequency.setValueAtTime(587, now + 0.2);
+      osc.frequency.setValueAtTime(784, now + 0.3);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+      osc.start(now); osc.stop(now + 0.55);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(280, now);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.start(now); osc.stop(now + 0.08);
+    }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+  toast(soundEnabled ? 'Garsas įjungtas.' : 'Garsas išjungtas.');
+}
+
+// ============================================================
+// 2. ŽAIDIMO DUOMENYS (KLASĖS, REGIONAI, PRIEŠAI, DAIKTAI)
+// ============================================================
+const CLASSES = {
+  karys: {
+    id: 'karys', name: 'Karys', icon: '⚔️', mpName: 'Energija',
+    desc: 'Tvirtas priekinės linijos kovotojas. Daug gyvybių, stiprūs smūgiai ir patvari gynyba.',
+    trait: 'Pasyvas: +15% gynybos mažinant žalą.',
+    stats: { str: 10, agi: 6, int: 4, vit: 10 },
+    starterWeapon: { id: 'rusty_sword', name: 'Geležinis kalavijas', slot: 'weapon', rarity: 'common', atk: 8, def: 0, hp: 0, mp: 0, crit: 2, level: 0, price: 30 },
+    starterArmor: { id: 'chain_mail', name: 'Seno sargybinio šarvai', slot: 'armor', rarity: 'common', atk: 0, def: 6, hp: 18, mp: 0, crit: 0, level: 0, price: 35 }
+  },
+  saulys: {
+    id: 'saulys', name: 'Šaulys', icon: '🏹', mpName: 'Energija',
+    desc: 'Vikrus medžiotojas. Dažni kritiniai smūgiai, išvengimo šansas ir nuodingi dūriai.',
+    trait: 'Pasyvas: +10% kritinio smūgio tikimybė.',
+    stats: { str: 7, agi: 11, int: 5, vit: 7 },
+    starterWeapon: { id: 'oak_bow', name: 'Ąžuolinis lankas', slot: 'weapon', rarity: 'common', atk: 9, def: 0, hp: 0, mp: 0, crit: 8, level: 0, price: 30 },
+    starterArmor: { id: 'leather_vest', name: 'Medžiotojo odiniai šarvai', slot: 'armor', rarity: 'common', atk: 1, def: 4, hp: 8, mp: 5, crit: 3, level: 0, price: 32 }
+  },
+  magas: {
+    id: 'magas', name: 'Magas', icon: '🔮', mpName: 'Mana',
+    desc: 'Senųjų runų valdovas. Galingi burtai, gydymas ir didelis manos atsargų kiekis.',
+    trait: 'Pasyvas: +25% burtų ir specialių įgūdžių galia.',
+    stats: { str: 4, agi: 6, int: 12, vit: 8 },
+    starterWeapon: { id: 'ash_staff', name: 'Uosio lazda', slot: 'weapon', rarity: 'common', atk: 10, def: 0, hp: 0, mp: 18, crit: 4, level: 0, price: 30 },
+    starterArmor: { id: 'wool_robe', name: 'Mokytojo mantija', slot: 'armor', rarity: 'common', atk: 0, def: 3, hp: 5, mp: 22, crit: 0, level: 0, price: 30 }
+  }
+};
+
+const SKILL_TREE = {
+  karys: [
+    { id: 'heavy_strike', name: 'Galingas smūgis', cost: 12, maxRank: 3, reqLv: 1, desc: 'Smuti 1.6x (+0.2x/r) galingu smūgiu.', type: 'atk', mult: 1.6, effect: null },
+    { id: 'rend', name: 'Kraujo kirtis', cost: 15, maxRank: 3, reqLv: 2, desc: 'Sukelia kraujavimą 3 ėjimams.', type: 'atk', mult: 1.25, effect: 'bleed' },
+    { id: 'iron_will', name: 'Geležinė valia', cost: 18, maxRank: 3, reqLv: 3, desc: 'Atstato 22% HP ir suteikia tvirtą skydą.', type: 'heal_shield', mult: 0.22 },
+    { id: 'cleave_titan', name: 'Titano kirtis', cost: 26, maxRank: 3, reqLv: 5, desc: 'Triuškinantis 2.2x smūgis su kritinio šansu.', type: 'atk', mult: 2.2, effect: 'bleed' }
+  ],
+  saulys: [
+    { id: 'aimed_shot', name: 'Taiklus šūvis', cost: 12, maxRank: 3, reqLv: 1, desc: 'Didelio tikslumo 1.55x (+0.2x/r) šūvis.', type: 'atk', mult: 1.55, effect: null },
+    { id: 'poison_arrow', name: 'Nuodinga strėlė', cost: 15, maxRank: 3, reqLv: 2, desc: 'Apnuodija priešą 4 ėjimams.', type: 'atk', mult: 1.2, effect: 'poison' },
+    { id: 'shadow_step', name: 'Šešėlio žingsnis', cost: 16, maxRank: 3, reqLv: 3, desc: 'Padidina gynybą/išvengimą ir atstato 16% HP.', type: 'heal_shield', mult: 0.16 },
+    { id: 'storm_arrows', name: 'Strėlių kruša', cost: 26, maxRank: 3, reqLv: 5, desc: 'Paleidžia 2.15x žalą ir apnuodija priešą.', type: 'atk', mult: 2.15, effect: 'poison' }
+  ],
+  magas: [
+    { id: 'firebolt', name: 'Ugnies strėlė', cost: 14, maxRank: 3, reqLv: 1, desc: 'Deginanti 1.7x (+0.22x/r) magijos ataka.', type: 'atk', mult: 1.7, effect: null },
+    { id: 'frost_curse', name: 'Pelkių prakeiksmas', cost: 16, maxRank: 3, reqLv: 2, desc: '1.3x žala ir lėtinantys nuodai.', type: 'atk', mult: 1.3, effect: 'poison' },
+    { id: 'arc_heal', name: 'Senolių šviesa', cost: 20, maxRank: 3, reqLv: 3, desc: 'Atstato 32% HP ir suteikia maginį skydą.', type: 'heal_shield', mult: 0.32 },
+    { id: 'meteor', name: 'Peleno meteoras', cost: 30, maxRank: 3, reqLv: 5, desc: 'Galingas 2.4x burtas su kraujavimu.', type: 'atk', mult: 2.4, effect: 'bleed' }
+  ]
+};
+
+const REGIONS = [
+  {
+    id: 0, name: 'Ramusis Kaimas', recLv: '1–3', unlockLv: 1, bossId: 'b_bandit',
+    desc: 'Rūkanos pakraštyje įsikūręs kaimas. Čia prasideda kelionė, o miško pakraščiuose jau slankioja plėšikai ir vilkai.',
+    enemies: [
+      { id: 'wolf', name: 'Pilkas vilkas', hp: 52, atk: 10, def: 2, xp: 26, gold: 16 },
+      { id: 'bandit', name: 'Pakelės plėšikas', hp: 66, atk: 12, def: 3, xp: 34, gold: 24 },
+      { id: 'boar', name: 'Kaimo šernas', hp: 60, atk: 11, def: 4, xp: 30, gold: 18 }
+    ],
+    boss: { id: 'b_bandit', name: 'Juodasis Baronas Gintaras', hp: 165, atk: 18, def: 6, xp: 140, gold: 120, isBoss: true, special: 'bleed' }
+  },
+  {
+    id: 1, name: 'Rūko Giria', recLv: '3–6', unlockLv: 2, bossId: 'b_druid',
+    desc: 'Senovinė giria, kurioje medžiai šnabžda pamirštų riterių vardus, o dvasios saugo runų šventoves.',
+    enemies: [
+      { id: 'spriggan', name: 'Rūko dvasia', hp: 98, atk: 17, def: 5, xp: 52, gold: 34, special: 'poison' },
+      { id: 'direwolf', name: 'Šešėlio vilkas', hp: 112, atk: 20, def: 6, xp: 60, gold: 40 },
+      { id: 'cultist', name: 'Girios atskalūnas', hp: 106, atk: 19, def: 5, xp: 56, gold: 45 }
+    ],
+    boss: { id: 'b_druid', name: 'Šaknų Valdovas Vaidila', hp: 290, atk: 28, def: 9, xp: 260, gold: 210, isBoss: true, special: 'poison' }
+  },
+  {
+    id: 2, name: 'Skendinčios Pelkės', recLv: '6–9', unlockLv: 4, bossId: 'b_hydra',
+    desc: 'Klaidūs durpynai, kuriuose migla kvepia nuodais, o po vandeniu tyko senovės pabaisos.',
+    enemies: [
+      { id: 'leech', name: 'Milžiniška dėlė', hp: 145, atk: 24, def: 7, xp: 82, gold: 54, special: 'bleed' },
+      { id: 'bog_witch', name: 'Pelkių ragana', hp: 138, atk: 28, def: 6, xp: 88, gold: 66, special: 'poison' },
+      { id: 'drowned', name: 'Skenduolis riteris', hp: 168, atk: 26, def: 10, xp: 94, gold: 70 }
+    ],
+    boss: { id: 'b_hydra', name: 'Pelkių Hidra Maurija', hp: 460, atk: 38, def: 12, xp: 420, gold: 340, isBoss: true, special: 'poison' }
+  },
+  {
+    id: 3, name: 'Geležies Kalnai', recLv: '9–12', unlockLv: 7, bossId: 'b_golem',
+    desc: 'Rūsčios viršūnės ir apleistos kasyklos, kuriose nykštukai kadaise kaldino nenugalimus šarvus.',
+    enemies: [
+      { id: 'harpy', name: 'Uolų harpija', hp: 210, atk: 35, def: 11, xp: 120, gold: 88 },
+      { id: 'iron_guard', name: 'Geležinis automatas', hp: 245, atk: 34, def: 16, xp: 132, gold: 98 },
+      { id: 'troll', name: 'Urvo trolis', hp: 265, atk: 40, def: 13, xp: 142, gold: 108, special: 'bleed' }
+    ],
+    boss: { id: 'b_golem', name: 'Kalnų Kolosas Rūda', hp: 690, atk: 50, def: 20, xp: 640, gold: 520, isBoss: true, special: 'bleed' }
+  },
+  {
+    id: 4, name: 'Peleno Dykuma', recLv: '12–16', unlockLv: 10, bossId: 'b_phoenix',
+    desc: 'Sudegusios žemės, kuriose vėjai nešioja senovės karų pelenus, o horizontas švyti kraujo raudoniu.',
+    enemies: [
+      { id: 'ash_wraith', name: 'Peleno šmėkla', hp: 310, atk: 48, def: 16, xp: 185, gold: 135, special: 'poison' },
+      { id: 'dune_raider', name: 'Dykumos klajoklis', hp: 335, atk: 52, def: 18, xp: 195, gold: 148, special: 'bleed' },
+      { id: 'salamander', name: 'Ugnies salamandra', hp: 360, atk: 55, def: 17, xp: 210, gold: 160 }
+    ],
+    boss: { id: 'b_phoenix', name: 'Peleno Feniksas Ignis', hp: 960, atk: 66, def: 24, xp: 920, gold: 780, isBoss: true, special: 'bleed' }
+  },
+  {
+    id: 5, name: 'Pilkieji Vartai', recLv: '16+', unlockLv: 13, bossId: 'b_citadel',
+    desc: 'Galutinė citadelė tarp gyvųjų ir užmirštųjų pasaulių. Čia laukia pats Pilkųjų Vartų Valdovas.',
+    enemies: [
+      { id: 'gate_knight', name: 'Vartų sargybinis', hp: 430, atk: 64, def: 24, xp: 260, gold: 195, special: 'bleed' },
+      { id: 'void_mage', name: 'Tuštumos pranašas', hp: 410, atk: 70, def: 20, xp: 280, gold: 215, special: 'poison' },
+      { id: 'archon', name: 'Pilkasis Archontas', hp: 490, atk: 72, def: 26, xp: 310, gold: 240 }
+    ],
+    boss: { id: 'b_citadel', name: 'Pilkųjų Vartų Valdovas Morvanas', hp: 1450, atk: 84, def: 30, xp: 1800, gold: 1500, isBoss: true, phases: 2, special: 'bleed' }
+  }
+];
+
+const RARITY_LABELS = { common: 'Paprastas', rare: 'Retas', epic: 'Epikas', legendary: 'Legendinis' };
+const RARITY_MULT = { common: 1, rare: 1.45, epic: 2.0, legendary: 2.75 };
+
+const ITEM_PREFIX = {
+  common: ['Senovinis', 'Geležinis', 'Keleivio', 'Sargybinio'],
+  rare: ['Sidabrinis', 'Grūdintas', 'Rūko', 'Aštrus'],
+  epic: ['Karališkasis', 'Runų', 'Šešėlio', 'Drakono'],
+  legendary: ['Amžinasis', 'Pilkųjų Vartų', 'Dievų', 'Kronikos']
+};
+
+const WEAPON_BASE = ['kalavijas', 'lankas', 'lazda', 'kirvis', 'durklas', 'ietis'];
+const ARMOR_BASE = ['šarvai', 'mantija', 'žvyniniai šarvai', 'apsiaustas', 'krūtinės šarvai'];
+const ACC_BASE = ['žiedas', 'amuletas', 'talismanas', 'antspaudas'];
+
+function generateLoot(regionIdx, forceRarity = null) {
+  const tier = regionIdx + 1;
+  let rarity = forceRarity;
+  if (!rarity) {
+    const r = Math.random();
+    if (r < 0.05 + regionIdx * 0.025) rarity = 'legendary';
+    else if (r < 0.18 + regionIdx * 0.04) rarity = 'epic';
+    else if (r < 0.48 + regionIdx * 0.04) rarity = 'rare';
+    else rarity = 'common';
+  }
+  const slotRoll = Math.random();
+  const slot = slotRoll < 0.4 ? 'weapon' : slotRoll < 0.78 ? 'armor' : 'accessory';
+  const mult = RARITY_MULT[rarity];
+  const prefix = ITEM_PREFIX[rarity][Math.floor(Math.random() * ITEM_PREFIX[rarity].length)];
+  const baseArr = slot === 'weapon' ? WEAPON_BASE : slot === 'armor' ? ARMOR_BASE : ACC_BASE;
+  const base = baseArr[Math.floor(Math.random() * baseArr.length)];
+
+  const item = {
+    id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+    name: `${prefix} ${base}`,
+    slot, rarity, level: 0,
+    atk: 0, def: 0, hp: 0, mp: 0, crit: 0,
+    price: Math.round((28 + tier * 24) * mult)
+  };
+  if (slot === 'weapon') {
+    item.atk = Math.round((6 + tier * 5) * mult);
+    item.crit = Math.round((1 + Math.random() * 4) * mult);
+  } else if (slot === 'armor') {
+    item.def = Math.round((4 + tier * 3.5) * mult);
+    item.hp = Math.round((14 + tier * 12) * mult);
+  } else {
+    item.hp = Math.round((10 + tier * 8) * mult);
+    item.mp = Math.round((8 + tier * 7) * mult);
+    item.atk = Math.round((2 + tier * 2) * mult);
+    item.crit = Math.round((2 + Math.random() * 3) * mult);
+  }
+  return item;
+}
+
+const RANDOM_EVENTS = [
+  {
+    title: 'Apleista stovykla',
+    text: 'Kelyje pastebi dar šiltus laužo pelenus ir odinį krepšį po senu ąžuolu.',
+    choices: [
+      { label: 'Atidžiai apieškoti krepšį', action: (s) => {
+        const g = 22 + s.region * 18;
+        s.gold += g; s.potions += 1;
+        playSfx('gold');
+        addLog(`Stovykloje radai ${g} aukso ir 1 gydymo eleksyrą.`);
+      }},
+      { label: 'Palikti auką už žuvusius keliautojus (+Karma)', action: (s) => {
+        s.karma += 2; const xp = 25 + s.region * 15; gainXp(xp);
+        addLog(`Pagerbei keliautojus. Jauti ramybę (+2 karma, +${xp} XP).`);
+      }}
+    ]
+  },
+  {
+    title: 'Paslaptingas prekeivis',
+    text: 'Iš miglos išnyra žemas senelis su sunkiu ryšuliu. „Galbūt mainai?“ — šnibžda jis.',
+    choices: [
+      { label: 'Pirkti skeveldrų (-35 aukso → +3 skeveldros)', action: (s) => {
+        if (s.gold < 35) return addLog('Neturi pakankamai aukso prekeivio pasiūlymui.');
+        s.gold -= 35; s.shards += 3; playSfx('gold');
+        addLog('Įsigijai 3 kalimo skeveldras!');
+      }},
+      { label: 'Mandagiai atsisakyti ir išklausyti legendą (+XP)', action: (s) => {
+        const xp = 30 + s.region * 20; gainXp(xp);
+        addLog(`Senelis papasakojo apie Pilkųjų Vartų raktą (+${xp} XP).`);
+      }}
+    ]
+  },
+  {
+    title: 'Senovės šventovė',
+    text: 'Samanomis apaugusi akmens kolona švelniai švyti auksine šviesa.',
+    choices: [
+      { label: 'Meldžiuosi ir atgaunu jėgas (HP/MP 100%)', action: (s) => {
+        const d = getDerivedStats();
+        s.hp = d.maxHp; s.mp = d.maxMp; playSfx('heal');
+        addLog('Šventovės šviesa visiškai atstatė tavo gyvybes ir energiją!');
+      }},
+      { label: 'Paliečiu runą (rizika: +daiktas arba -HP)', action: (s) => {
+        if (Math.random() < 0.65) {
+          const it = generateLoot(s.region, Math.random() < 0.4 ? 'epic' : 'rare');
+          s.inventory.push(it); playSfx('gold');
+          addLog(`Runa tau dovanojo: ${it.name} (${RARITY_LABELS[it.rarity]})!`);
+        } else {
+          const dmg = Math.max(8, Math.round(getDerivedStats().maxHp * 0.15));
+          s.hp = Math.max(1, s.hp - dmg); playSfx('hit');
+          addLog(`Runos energija tave nudegino (-${dmg} HP).`);
+        }
+      }}
+    ]
+  },
+  {
+    title: 'Įstrigęs vežimas',
+    text: 'Pirklys negali ištraukti vežimo iš gilios provėžos ir šaukiasi pagalbos.',
+    choices: [
+      { label: 'Padėti ištraukti (+Karma, +Auksas, +XP)', action: (s) => {
+        const g = 30 + s.region * 22;
+        s.karma += 3; s.gold += g; gainXp(35 + s.region * 18); playSfx('gold');
+        addLog(`Padėjai pirkliui! Jis atsidėkojo ${g} aukso ir palinkėjo sėkmės.`);
+      }},
+      { label: 'Reikalauti užmokesčio (-Karma, ++Auksas)', action: (s) => {
+        const g = 55 + s.region * 32;
+        s.karma -= 2; s.gold += g; playSfx('gold');
+        addLog(`Paėmei ${g} aukso už pagalbą. Pirklys murmėjo tau pavymui.`);
+      }}
+    ]
+  }
+];
+
+// ============================================================
+// 3. ŽAIDIMO BŪSENA
+// ============================================================
+const SAVE_KEY = 'pilkieji_vartai_save_v1';
+let selectedClassId = 'karys';
+let state = null;
+let currentTab = 'explore';
+let activeEvent = null;
+let shopStock = [];
+
+function createInitialState(name, classId) {
+  const cls = CLASSES[classId];
+  const st = {
+    name: name || 'Keliautojas',
+    classId,
+    level: 1,
+    xp: 0,
+    xpNext: 100,
+    day: 1,
+    gold: 75,
+    shards: 2,
+    karma: 0,
+    statPoints: 0,
+    skillPoints: 1,
+    stats: { ...cls.stats },
+    skills: {},
+    region: 0,
+    unlockedRegions: 1,
+    defeatedBosses: [],
+    potions: 3,
+    mpPotions: 2,
+    bombs: 1,
+    equipment: {
+      weapon: { ...cls.starterWeapon },
+      armor: { ...cls.starterArmor },
+      accessory: null
+    },
+    inventory: [],
+    hp: 1, mp: 1,
+    combat: null,
+    log: [],
+    statsTotal: { kills: 0, bosses: 0, questsDone: 0 },
+    sideQuests: [
+      { id: 'sq_wolves', title: 'Sargybinio prašymas', desc: 'Nugalėk 5 priešus bet kuriame regione.', target: 5, progress: 0, rewardGold: 80, rewardXp: 90, done: false },
+      { id: 'sq_boss1', title: 'Barono galva', desc: 'Nugalėk Ramiojo Kaimo bosą.', target: 1, progress: 0, rewardGold: 160, rewardXp: 150, done: false },
+      { id: 'sq_deep', title: 'Gilių žemių tyrinėtojas', desc: 'Pasiek 10-ąjį veikėjo lygį.', target: 10, progress: 1, rewardGold: 400, rewardXp: 400, done: false }
+    ]
+  };
+  state = st;
+  const d = getDerivedStats();
+  state.hp = d.maxHp;
+  state.mp = d.maxMp;
+  refreshShop();
+  addLog(`Tavo kronika prasideda, ${state.name} (${cls.name}). Ramiajame Kaime tvyro nerami tyla.`);
+  return state;
+}
+
+function getDerivedStats() {
+  if (!state) return { maxHp: 100, maxMp: 50, atk: 10, def: 5, crit: 5, dodge: 5 };
+  const s = state.stats;
+  const eq = state.equipment;
+  let eqAtk = 0, eqDef = 0, eqHp = 0, eqMp = 0, eqCrit = 0;
+
+  ['weapon', 'armor', 'accessory'].forEach(slot => {
+    const it = eq[slot];
+    if (it) {
+      const upg = 1 + (it.level || 0) * 0.16;
+      eqAtk += Math.round((it.atk || 0) * upg);
+      eqDef += Math.round((it.def || 0) * upg);
+      eqHp += Math.round((it.hp || 0) * upg);
+      eqMp += Math.round((it.mp || 0) * upg);
+      eqCrit += Math.round((it.crit || 0));
+    }
+  });
+
+  const maxHp = 60 + s.vit * 12 + state.level * 14 + eqHp;
+  const maxMp = 30 + s.int * 8 + state.level * 5 + eqMp;
+  const baseAtk = state.classId === 'magas' ? s.int * 2.2 : state.classId === 'saulys' ? s.agi * 2.0 + s.str * 0.7 : s.str * 2.2;
+  const atk = Math.round(baseAtk + eqAtk + state.level * 1.5);
+  const def = Math.round(s.vit * 0.9 + s.agi * 0.4 + eqDef);
+  const crit = Math.min(60, Math.round(5 + s.agi * 0.9 + eqCrit + (state.classId === 'saulys' ? 10 : 0)));
+  const dodge = Math.min(40, Math.round(4 + s.agi * 0.7));
+  return { maxHp, maxMp, atk, def, crit, dodge };
+}
+
+function addLog(msg) {
+  if (!state) return;
+  const timeTag = `[D${state.day}]`;
+  state.log.unshift(`${timeTag} ${msg}`);
+  if (state.log.length > 60) state.log.pop();
+  renderLog();
+}
+
+function toast(msg) {
+  const c = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 2800);
+}
+
+// ============================================================
+// 4. IŠSAUGOJIMAS / UŽKROVIMAS
+// ============================================================
+function saveToStorage(silent = true) {
+  if (!state) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    if (!silent) toast('Žaidimas išsaugotas naršyklėje!');
+  } catch (e) {}
+}
+
+function loadFromStorage(enterGame = false) {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    state = JSON.parse(raw);
+    if (enterGame) {
+      document.getElementById('creationScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      refreshShop();
+      renderAll();
+      toast('Sveikas sugrįžęs į kroniką!');
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+function openSaveModal() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  showModal('Išsaugojimas ir kronikos kodas', `
+    <div class="flex flex-wrap gap-2">
+      <button onclick="saveToStorage(false)" class="rpg-btn-gold px-4 py-2 text-xs">Išsaugoti dabar</button>
+      <button onclick="copySaveCode()" class="rpg-btn px-4 py-2 text-xs">Kopijuoti eksporto kodą</button>
+    </div>
+    <div>
+      <label class="block text-xs text-stone-400 mb-1">Eksporto kodas (išsisaugok ateičiai):</label>
+      <textarea id="exportCodeBox" readonly class="w-full h-24 bg-[#0d0f14] border border-[#3a3226] rounded p-2 text-[11px] font-mono text-stone-300">${code}</textarea>
+    </div>
+    <div>
+      <label class="block text-xs text-stone-400 mb-1">Įklijuok išsaugotą kodą importui:</label>
+      <textarea id="importCodeBox" placeholder="Įklijuok kodą čia..." class="w-full h-20 bg-[#0d0f14] border border-[#3a3226] rounded p-2 text-[11px] font-mono text-stone-300"></textarea>
+      <button onclick="importSaveCode()" class="rpg-btn mt-2 px-4 py-2 text-xs">Įkelti kodą</button>
+    </div>
+  `);
+}
+
+function copySaveCode() {
+  const box = document.getElementById('exportCodeBox');
+  box.select();
+  document.execCommand('copy');
+  toast('Kodas nukopijuotas!');
+}
+
+function importSaveCode() {
+  try {
+    const raw = document.getElementById('importCodeBox').value.trim();
+    if (!raw) return toast('Pirma įklijuok kodą.');
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (!parsed || !parsed.name || !parsed.stats) throw new Error();
+    state = parsed;
+    saveToStorage(true);
+    closeModal();
+    renderAll();
+    toast('Kronika sėkmingai įkelta!');
+  } catch (e) { toast('Neteisingas išsaugojimo kodas.'); }
+}
+
+function confirmNewGame() {
+  showModal('Pradėti naują žaidimą?', `
+    <p class="text-stone-300">Ar tikrai nori grįžti į veikėjo kūrimą? Nepamiršk prieš tai išsaugoti kodo, jei norėsi tęsti dabartinį herojų.</p>
+    <div class="flex gap-2 justify-end mt-4">
+      <button onclick="closeModal()" class="rpg-btn px-4 py-2 text-xs">Atšaukti</button>
+      <button onclick="resetToCreation()" class="rpg-btn-danger px-4 py-2 text-xs">Taip, pradėti iš naujo</button>
+    </div>
+  `);
+}
+
+function resetToCreation() {
+  closeModal();
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('creationScreen').classList.remove('hidden');
+  renderCreation();
+}
+
+function showModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  const mb = document.getElementById('modalBackdrop');
+  mb.classList.remove('hidden');
+  mb.classList.add('flex');
+}
+function closeModal() {
+  const mb = document.getElementById('modalBackdrop');
+  mb.classList.add('hidden');
+  mb.classList.remove('flex');
+}
+
+// ============================================================
+// 5. KŪRIMO EKRANAS
+// ============================================================
+function renderCreation() {
+  const cont = document.getElementById('classCards');
+  cont.innerHTML = Object.values(CLASSES).map(c => {
+    const active = selectedClassId === c.id;
+    return `
+      <div onclick="selectClass('${c.id}')" class="cursor-pointer rounded-xl p-4 border transition-all ${active ? 'border-[#d4a359] bg-[#241f18]' : 'border-[#2f3340] bg-[#141720] hover:border-[#6e5a3b]'}">
+        <div class="text-2xl mb-2">${c.icon}</div>
+        <h3 class="font-bold text-base text-[#e9dfd0] mb-1">${c.name}</h3>
+        <p class="text-xs text-stone-400 mb-2">${c.desc}</p>
+        <p class="text-[11px] text-[#d4a359] mb-2">${c.trait}</p>
+        <div class="text-[11px] text-stone-300 grid grid-cols-2 gap-1">
+          <span>Jėga: ${c.stats.str}</span>
+          <span>Vikr.: ${c.stats.agi}</span>
+          <span>Int.: ${c.stats.int}</span>
+          <span>Ištv.: ${c.stats.vit}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+  if (localStorage.getItem(SAVE_KEY)) {
+    document.getElementById('continueSavedBtn').classList.remove('hidden');
+  }
+}
+
+function selectClass(id) {
+  selectedClassId = id;
+  playSfx('click');
+  renderCreation();
+}
+
+function startNewHero() {
+  const name = document.getElementById('heroNameInput').value.trim() || 'Aldas';
+  createInitialState(name, selectedClassId);
+  saveToStorage(true);
+  document.getElementById('creationScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  switchTab('explore');
+  renderAll();
+}
+
+// ============================================================
+// 6. KOVOS SISTEMA
+// ============================================================
+function startCombat(isBoss = false) {
+  const reg = REGIONS[state.region];
+  const tpl = isBoss ? reg.boss : reg.enemies[Math.floor(Math.random() * reg.enemies.length)];
+  const enemy = {
+    ...tpl,
+    maxHp: tpl.hp,
+    hp: tpl.hp,
+    bleed: 0,
+    poison: 0,
+    phase: 1
+  };
+  state.combat = {
+    enemy,
+    guarding: false,
+    playerBleed: 0,
+    playerPoison: 0,
+    turn: 1,
+    log: [`Pasirodė priešas: ${enemy.name}!`]
+  };
+  activeEvent = null;
+  addLog(`Prasidėjo kova prieš ${enemy.name}!`);
+  switchTab('combat');
+  renderAll();
+}
+
+function gainXp(amount) {
+  state.xp += amount;
+  while (state.xp >= state.xpNext) {
+    state.xp -= state.xpNext;
+    state.level += 1;
+    state.xpNext = Math.round(state.xpNext * 1.42);
+    state.statPoints += 3;
+    state.skillPoints += 1;
+    const d = getDerivedStats();
+    state.hp = d.maxHp;
+    state.mp = d.maxMp;
+    playSfx('level');
+    addLog(`⭐ Pasiekei ${state.level} lygį! Gavai +3 savybių ir +1 įgūdžio tašką.`);
+    toast(`Naujas lygis: ${state.level}!`);
+    if (state.level >= 10) {
+      const q = state.sideQuests.find(x => x.id === 'sq_deep');
+      if (q) q.progress = state.level;
+    }
+  }
+}
+
+function playerAction(type, skillId = null) {
+  if (!state.combat) return;
+  const c = state.combat;
+  const e = c.enemy;
+  const d = getDerivedStats();
+  c.guarding = false;
+
+  if (type === 'attack') {
+    let dmg = Math.max(2, Math.round(d.atk * (0.9 + Math.random() * 0.25) - e.def * 0.45));
+    const isCrit = Math.random() * 100 < d.crit;
+    if (isCrit) { dmg = Math.round(dmg * 1.75); playSfx('crit'); }
+    else playSfx('hit');
+    e.hp = Math.max(0, e.hp - dmg);
+    c.log.unshift(isCrit ? `Kritinis smūgis! Padarei ${dmg} žalos.` : `Pataikei paprasta ataka: ${dmg} žalos.`);
+    state.mp = Math.min(d.maxMp, state.mp + 6);
+  } else if (type === 'guard') {
+    c.guarding = true;
+    const rec = Math.round(d.maxMp * 0.22);
+    state.mp = Math.min(d.maxMp, state.mp + rec);
+    playSfx('click');
+    c.log.unshift(`Apsigynei. Žala sumažinta, atstatei ${rec} ${CLASSES[state.classId].mpName}.`);
+  } else if (type === 'potion') {
+    if (state.potions <= 0) return toast('Neturi gydymo eleksyrų!');
+    state.potions -= 1;
+    const heal = Math.round(d.maxHp * 0.48);
+    state.hp = Math.min(d.maxHp, state.hp + heal);
+    playSfx('heal');
+    c.log.unshift(`Išgėrei eleksyrą ir atstatei ${heal} HP.`);
+  } else if (type === 'bomb') {
+    if (state.bombs <= 0) return toast('Neturi ugnies bombų!');
+    state.bombs -= 1;
+    const dmg = Math.round(40 + state.level * 14 + d.atk * 0.8);
+    e.hp = Math.max(0, e.hp - dmg);
+    e.bleed = Math.max(e.bleed, 2);
+    playSfx('crit');
+    c.log.unshift(`Metei ugnies bombą! ${dmg} žalos ir kraujavimas.`);
+  } else if (type === 'flee') {
+    if (e.isBoss) return toast('Nuo boso nepabėgsi!');
+    if (Math.random() < 0.6) {
+      addLog(`Sėkmingai pasitraukei iš kovos su ${e.name}.`);
+      state.combat = null;
+      switchTab('explore');
+      return renderAll();
+    } else {
+      c.log.unshift('Nepavyko pabėgti!');
+    }
+  } else if (type === 'skill') {
+    const sk = SKILL_TREE[state.classId].find(x => x.id === skillId);
+    const rank = state.skills[skillId] || 0;
+    if (!sk || rank <= 0) return;
+    if (state.mp < sk.cost) return toast('Nepakanka manos / energijos!');
+    state.mp -= sk.cost;
+
+    if (sk.type === 'heal_shield') {
+      const heal = Math.round(d.maxHp * (sk.mult + (rank - 1) * 0.08));
+      state.hp = Math.min(d.maxHp, state.hp + heal);
+      c.guarding = true;
+      playSfx('heal');
+      c.log.unshift(`${sk.name}: atstatei ${heal} HP ir pasiruošei gynybai!`);
+    } else {
+      const mageBonus = state.classId === 'magas' ? 1.25 : 1.0;
+      let dmg = Math.round(d.atk * (sk.mult + (rank - 1) * 0.2) * mageBonus - e.def * 0.35);
+      dmg = Math.max(4, dmg);
+      e.hp = Math.max(0, e.hp - dmg);
+      playSfx('crit');
+      c.log.unshift(`${sk.name} trenkė už ${dmg} žalos!`);
+      if (sk.effect === 'bleed') { e.bleed = 3; c.log.unshift(`${e.name} pradėjo kraujuoti!`); }
+      if (sk.effect === 'poison') { e.poison = 4; c.log.unshift(`${e.name} buvo apnuodytas!`); }
+    }
+  }
+
+  // Galutinio boso 2 fazė
+  if (e.phases === 2 && e.phase === 1 && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
+    e.phase = 2;
+    e.atk = Math.round(e.atk * 1.25);
+    c.log.unshift(`⚠ ${e.name} įniršta! Prasideda 2 fazė!`);
+    toast('Bosas įžengė į 2 fazę!');
+  }
+
+  if (e.hp <= 0) {
+    handleVictory(e);
+    return;
+  }
+
+  // Priešo ėjimas
+  setTimeout(() => {
+    if (!state.combat) return;
+    enemyTurn();
+  }, 180);
+
+  renderAll();
+}
+
+function enemyTurn() {
+  const c = state.combat;
+  const e = c.enemy;
+  const d = getDerivedStats();
+
+  // Priešo statusų žala
+  if (e.bleed > 0) {
+    const bd = Math.max(4, Math.round(e.maxHp * 0.055));
+    e.hp = Math.max(0, e.hp - bd); e.bleed -= 1;
+    c.log.unshift(`Kraujavimas padaro ${bd} žalos (${e.name}).`);
+  }
+  if (e.poison > 0) {
+    const pd = Math.max(4, Math.round(e.maxHp * 0.05));
+    e.hp = Math.max(0, e.hp - pd); e.poison -= 1;
+    c.log.unshift(`Nuodai padaro ${pd} žalos (${e.name}).`);
+  }
+  if (e.hp <= 0) return handleVictory(e);
+
+  // Išvengimas
+  if (Math.random() * 100 < d.dodge) {
+    c.log.unshift(`Vikriai išvengei ${e.name} atakos!`);
+    playSfx('click');
+  } else {
+    let dmg = Math.max(2, Math.round(e.atk * (0.88 + Math.random() * 0.28) - d.def * 0.55));
+    if (c.guarding) dmg = Math.max(1, Math.round(dmg * (state.classId === 'karys' ? 0.42 : 0.52)));
+    state.hp = Math.max(0, state.hp - dmg);
+    playSfx('hit');
+    c.log.unshift(`${e.name} sudavė ${dmg} žalos.`);
+    const tab = document.getElementById('tabContent');
+    if (tab) { tab.classList.remove('shake'); void tab.offsetWidth; tab.classList.add('shake'); }
+  }
+
+  c.turn += 1;
+  if (state.hp <= 0) {
+    addLog(`Krito kovoje prieš ${e.name}... Atsibudai Ramiojo Kaimo užeigoje.`);
+    state.combat = null;
+    state.hp = Math.max(1, Math.round(d.maxHp * 0.5));
+    state.mp = Math.round(d.maxMp * 0.5);
+    state.gold = Math.max(0, Math.round(state.gold * 0.85));
+    state.day += 1;
+    toast('Pralaimėjai kovą (-15% aukso).');
+    switchTab('town');
+  }
+  saveToStorage(true);
+  renderAll();
+}
+
+function handleVictory(e) {
+  playSfx('gold');
+  state.gold += e.gold;
+  state.statsTotal.kills += 1;
+  gainXp(e.xp);
+
+  let lootMsg = '';
+  if (e.isBoss || Math.random() < 0.35) {
+    const it = generateLoot(state.region, e.isBoss ? (state.region >= 4 ? 'legendary' : 'epic') : null);
+    state.inventory.push(it);
+    lootMsg = ` Rasta: ${it.name} (${RARITY_LABELS[it.rarity]})!`;
+  }
+  if (Math.random() < 0.4 || e.isBoss) {
+    const sh = e.isBoss ? 3 + state.region : 1;
+    state.shards += sh;
+    lootMsg += ` +${sh} skev.`;
+  }
+
+  // Šalutinis kvestas
+  const q1 = state.sideQuests.find(q => q.id === 'sq_wolves');
+  if (q1 && !q1.done) q1.progress = Math.min(q1.target, q1.progress + 1);
+
+  if (e.isBoss) {
+    state.statsTotal.bosses += 1;
+    if (!state.defeatedBosses.includes(e.id)) {
+      state.defeatedBosses.push(e.id);
+      if (state.region + 1 < REGIONS.length && state.unlockedRegions <= state.region + 1) {
+        state.unlockedRegions = state.region + 2;
+        toast(`Atrakinai naują regioną: ${REGIONS[state.region + 1].name}!`);
+      }
+    }
+    if (e.id === 'b_bandit') {
+      const qb = state.sideQuests.find(q => q.id === 'sq_boss1');
+      if (qb) qb.progress = 1;
+    }
+    if (e.id === 'b_citadel') {
+      showModal('🏆 Pergalė! Pilkieji Vartai uždaryti!', `
+        <p class="text-stone-200">Tu nugalėjai Pilkųjų Vartų Valdovą Morvaną ir išgelbėjai karalystę! Tavo vardas amžiams liks įrašytas Amžinojoje Kronikoje.</p>
+        <p class="text-xs text-stone-400">Diena: ${state.day} | Lygis: ${state.level} | Nugalėta priešų: ${state.statsTotal.kills}</p>
+        <button onclick="closeModal()" class="rpg-btn-gold px-5 py-2 text-xs">Tęsti laisvą kelionę</button>
+      `);
+    }
+  }
+
+  addLog(`Nugalėjai ${e.name}! +${e.xp} XP, +${e.gold} aukso.${lootMsg}`);
+  state.combat = null;
+  state.day += 1;
+  saveToStorage(true);
+  switchTab('explore');
+  renderAll();
+}
+
+// ============================================================
+// 7. KELIONĖ, MIESTAS, INVENTORIUS, ĮGŪDŽIAI
+// ============================================================
+function exploreAction() {
+  state.day += 1;
+  activeEvent = null;
+  const roll = Math.random();
+  if (roll < 0.62) {
+    startCombat(false);
+  } else {
+    activeEvent = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+    addLog(`Kelionėje nutiko įvykis: ${activeEvent.title}.`);
+    renderAll();
+  }
+}
+
+function chooseEventOption(idx) {
+  if (!activeEvent) return;
+  activeEvent.choices[idx].action(state);
+  activeEvent = null;
+  saveToStorage(true);
+  renderAll();
+}
+
+function selectRegion(idx) {
+  if (idx >= state.unlockedRegions) return toast('Pirma nugalėk ankstesnio regiono bosą!');
+  state.region = idx;
+  activeEvent = null;
+  addLog(`Iškeliavai į regioną: ${REGIONS[idx].name}.`);
+  saveToStorage(true);
+  renderAll();
+}
+
+function equipItem(itemId) {
+  const idx = state.inventory.findIndex(x => x.id === itemId);
+  if (idx === -1) return;
+  const it = state.inventory[idx];
+  const prev = state.equipment[it.slot];
+  state.equipment[it.slot] = it;
+  state.inventory.splice(idx, 1);
+  if (prev) state.inventory.push(prev);
+  playSfx('click');
+  const d = getDerivedStats();
+  state.hp = Math.min(state.hp, d.maxHp);
+  state.mp = Math.min(state.mp, d.maxMp);
+  toast(`Užsidėjai: ${it.name}`);
+  saveToStorage(true);
+  renderAll();
+}
+
+function sellItem(itemId) {
+  const idx = state.inventory.findIndex(x => x.id === itemId);
+  if (idx === -1) return;
+  const it = state.inventory[idx];
+  const val = Math.max(8, Math.round(it.price * 0.5));
+  state.gold += val;
+  state.inventory.splice(idx, 1);
+  playSfx('gold');
+  toast(`Pardavei ${it.name} už ${val} aukso.`);
+  saveToStorage(true);
+  renderAll();
+}
+
+function upgradeEquipped(slot) {
+  const it = state.equipment[slot];
+  if (!it) return;
+  const costGold = 45 + (it.level || 0) * 45;
+  const costShards = 1 + Math.floor((it.level || 0) / 2);
+  if (state.gold < costGold || state.shards < costShards) return toast('Nepakanka aukso arba skeveldrų!');
+  state.gold -= costGold;
+  state.shards -= costShards;
+  it.level = (it.level || 0) + 1;
+  playSfx('level');
+  addLog(`Kalvis pagerino ${it.name} iki +${it.level}!`);
+  toast(`${it.name} dabar +${it.level}!`);
+  saveToStorage(true);
+  renderAll();
+}
+
+function refreshShop() {
+  shopStock = [
+    generateLoot(state.region, 'common'),
+    generateLoot(state.region, 'rare'),
+    generateLoot(state.region, Math.random() < 0.3 ? 'epic' : 'rare')
+  ];
+}
+
+function buyShopItem(idx) {
+  const it = shopStock[idx];
+  if (!it) return;
+  if (state.gold < it.price) return toast('Nepakanka aukso!');
+  state.gold -= it.price;
+  state.inventory.push(it);
+  shopStock.splice(idx, 1);
+  playSfx('gold');
+  toast(`Nusipirkai: ${it.name}`);
+  saveToStorage(true);
+  renderAll();
+}
+
+function buySupply(type) {
+  if (type === 'hp' && state.gold >= 22) { state.gold -= 22; state.potions += 1; playSfx('gold'); toast('+1 Gydymo eleksyras'); }
+  else if (type === 'mp' && state.gold >= 20) { state.gold -= 20; state.mpPotions += 1; playSfx('gold'); toast('+1 Manos eleksyras'); }
+  else if (type === 'bomb' && state.gold >= 38) { state.gold -= 38; state.bombs += 1; playSfx('gold'); toast('+1 Ugnies bomba'); }
+  else return toast('Nepakanka aukso!');
+  saveToStorage(true);
+  renderAll();
+}
+
+function restAtInn() {
+  const cost = 15 + state.region * 10;
+  if (state.gold < cost) return toast('Nepakanka aukso nakvynei!');
+  state.gold -= cost;
+  const d = getDerivedStats();
+  state.hp = d.maxHp;
+  state.mp = d.maxMp;
+  state.day += 1;
+  playSfx('heal');
+  addLog(`Pailsėjai užeigoje (-${cost} aukso). Gyvybės ir mana pilnai atstatyti!`);
+  saveToStorage(true);
+  renderAll();
+}
+
+function addStatPoint(key) {
+  if (state.statPoints <= 0) return;
+  state.statPoints -= 1;
+  state.stats[key] += 1;
+  const d = getDerivedStats();
+  state.hp = Math.min(d.maxHp, state.hp + (key === 'vit' ? 12 : 0));
+  state.mp = Math.min(d.maxMp, state.mp + (key === 'int' ? 8 : 0));
+  playSfx('click');
+  saveToStorage(true);
+  renderAll();
+}
+
+function upgradeSkill(skillId) {
+  if (state.skillPoints <= 0) return;
+  const sk = SKILL_TREE[state.classId].find(x => x.id === skillId);
+  if (!sk) return;
+  const rank = state.skills[skillId] || 0;
+  if (state.level < sk.reqLv || rank >= sk.maxRank) return;
+  state.skillPoints -= 1;
+  state.skills[skillId] = rank + 1;
+  playSfx('level');
+  toast(`Įgūdis „${sk.name}“ pagerintas!`);
+  saveToStorage(true);
+  renderAll();
+}
+
+function claimQuest(id) {
+  const q = state.sideQuests.find(x => x.id === id);
+  if (!q || q.done || q.progress < q.target) return;
+  q.done = true;
+  state.gold += q.rewardGold;
+  gainXp(q.rewardXp);
+  state.statsTotal.questsDone += 1;
+  playSfx('gold');
+  addLog(`Įvykdei užduotį „${q.title}“ (+${q.rewardGold} aukso, +${q.rewardXp} XP)!`);
+  saveToStorage(true);
+  renderAll();
+}
+
+// ============================================================
+// 8. ATVAIZDAVIMAS (RENDER)
+// ============================================================
+function switchTab(tab) {
+  if (tab === 'combat' && !state.combat) {
+    toast('Šiuo metu nevyksta jokia kova.');
+    return;
+  }
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderTab();
+}
+
+function renderHUD() {
+  if (!state) return;
+  const d = getDerivedStats();
+  const cls = CLASSES[state.classId];
+  document.getElementById('hudClassIcon').textContent = cls.icon;
+  document.getElementById('hudName').textContent = state.name;
+  document.getElementById('hudClass').textContent = cls.name;
+  document.getElementById('hudLevel').textContent = state.level;
+  document.getElementById('hudDay').textContent = state.day;
+  document.getElementById('hudGold').textContent = state.gold;
+  document.getElementById('hudShards').textContent = state.shards;
+  document.getElementById('hudKarma').textContent = state.karma;
+  document.getElementById('hudMpLabel').textContent = cls.mpName;
+  document.getElementById('regionShortLabel').textContent = REGIONS[state.region].name;
+
+  document.getElementById('hudHpText').textContent = `${state.hp} / ${d.maxHp}`;
+  document.getElementById('hudHpBar').style.width = `${Math.max(0, Math.min(100, (state.hp / d.maxHp) * 100))}%`;
+  document.getElementById('hudMpText').textContent = `${state.mp} / ${d.maxMp}`;
+  document.getElementById('hudMpBar').style.width = `${Math.max(0, Math.min(100, (state.mp / d.maxMp) * 100))}%`;
+  document.getElementById('hudXpText').textContent = `${state.xp} / ${state.xpNext}`;
+  document.getElementById('hudXpBar').style.width = `${Math.max(0, Math.min(100, (state.xp / state.xpNext) * 100))}%`;
+
+  const pb = document.getElementById('pointsBadge');
+  pb.classList.toggle('hidden', state.statPoints + state.skillPoints <= 0);
+}
+
+function renderLog() {
+  const el = document.getElementById('chronicleLog');
+  if (!el || !state) return;
+  el.innerHTML = state.log.map(line => `<div class="border-l-2 border-[#3a3226] pl-2 py-0.5">${line}</div>`).join('');
+}
+
+function renderTab() {
+  const c = document.getElementById('tabContent');
+  if (!c || !state) return;
+
+  if (currentTab === 'explore') {
+    const reg = REGIONS[state.region];
+    const bossDone = state.defeatedBosses.includes(reg.bossId);
+    let eventHtml = '';
+    if (activeEvent) {
+      eventHtml = `
+        <div class="mt-4 p-4 rounded-xl border border-[#d4a359] bg-[#211d16] fade-in">
+          <h4 class="font-serif-rpg font-bold text-[#d4a359] text-base mb-1">${activeEvent.title}</h4>
+          <p class="text-sm text-stone-200 mb-3">${activeEvent.text}</p>
+          <div class="flex flex-col gap-2">
+            ${activeEvent.choices.map((ch, i) => `<button onclick="chooseEventOption(${i})" class="rpg-btn text-left px-4 py-2.5 text-sm">${ch.label}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+    c.innerHTML = `
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-[#d4a359]">Aktas ${reg.id + 1} / 6</p>
+          <h2 class="text-2xl font-bold text-[#e9dfd0]">${reg.name}</h2>
+          <p class="text-sm text-stone-400 mt-1">${reg.desc}</p>
+          <p class="text-xs text-stone-400 mt-1">Rekomenduojamas lygis: <b class="text-stone-200">${reg.recLv}</b></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exploreAction()" class="rpg-btn-gold px-5 py-3 text-sm">Tyrinėti apylinkes</button>
+          <button onclick="startCombat(true)" class="rpg-btn-danger px-5 py-3 text-sm">
+            ${bossDone ? 'Kovoti su bosu vėl' : `Iškviesti bosą: ${reg.boss.name}`}
+          </button>
+        </div>
+        ${eventHtml}
+
+        <div class="pt-4 border-t border-[#2a2e3a]">
+          <h3 class="text-sm font-bold text-[#d4a359] mb-2">Pasaulio žemėlapis</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${REGIONS.map(r => {
+              const unlocked = r.id < state.unlockedRegions;
+              const isCur = r.id === state.region;
+              const cleared = state.defeatedBosses.includes(r.bossId);
+              return `
+                <button ${unlocked ? `onclick="selectRegion(${r.id})"` : 'disabled'}
+                  class="text-left p-3 rounded-lg border transition-all ${isCur ? 'border-[#d4a359] bg-[#241f18]' : unlocked ? 'border-[#333642] bg-[#171922] hover:border-[#8c6f42]' : 'border-[#22252e] bg-[#11131a] opacity-45'}">
+                  <div class="flex justify-between items-center">
+                    <span class="font-semibold text-sm">${r.id + 1}. ${r.name}</span>
+                    <span class="text-[11px] ${cleared ? 'text-emerald-400' : unlocked ? 'text-stone-400' : 'text-stone-500'}">
+                      ${cleared ? '✔ Nugalėtas' : unlocked ? `Lv ${r.recLv}` : '🔒 Užrakinta'}
+                    </span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (currentTab === 'combat' && state.combat) {
+    const e = state.combat.enemy;
+    const ePct = Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100));
+    const skills = SKILL_TREE[state.classId].filter(s => (state.skills[s.id] || 0) > 0);
+    c.innerHTML = `
+      <div class="space-y-4">
+        <div class="p-4 rounded-xl border border-[#5e2a2a] bg-[#1a1316]">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-rose-400">${e.isBoss ? 'Regiono Bosas' : 'Priešas'}</p>
+              <h2 class="text-xl font-bold text-[#f4e7e7]">${e.name} ${e.phase === 2 ? '(2 fazė!)' : ''}</h2>
+            </div>
+            <div class="text-xs text-stone-300 text-right">
+              <div>Ataka: ${e.atk}</div>
+              <div>Gynyba: ${e.def}</div>
+            </div>
+          </div>
+          <div class="flex justify-between text-xs mb-1">
+            <span>HP</span><span>${e.hp} / ${e.maxHp}</span>
+          </div>
+          <div class="bar-track h-3"><div class="bar-fill bg-[#b03535]" style="width:${ePct}%"></div></div>
+          <div class="flex gap-2 mt-2 text-[11px]">
+            ${e.bleed > 0 ? `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800">Kraujavimas (${e.bleed})</span>` : ''}
+            ${e.poison > 0 ? `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">Nuodai (${e.poison})</span>` : ''}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button onclick="playerAction('attack')" class="rpg-btn-gold py-2.5 px-3 text-sm">⚔️ Ataka</button>
+          <button onclick="playerAction('guard')" class="rpg-btn py-2.5 px-3 text-sm">🛡 Gynyba</button>
+          <button onclick="playerAction('potion')" class="rpg-btn py-2.5 px-3 text-sm">🧪 Eleksyras (${state.potions})</button>
+          <button onclick="playerAction('bomb')" class="rpg-btn py-2.5 px-3 text-sm">💣 Bomba (${state.bombs})</button>
+          <button onclick="playerAction('flee')" class="rpg-btn py-2.5 px-3 text-sm">🏃 Bėgti</button>
+        </div>
+
+        ${skills.length ? `
+          <div>
+            <p class="text-xs uppercase tracking-wider text-stone-400 mb-1.5">Įgūdžiai</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${skills.map(sk => `
+                <button onclick="playerAction('skill','${sk.id}')" class="rpg-btn p-2.5 text-left text-xs ${state.mp < sk.cost ? 'opacity-50' : ''}">
+                  <div class="flex justify-between font-semibold text-[#d4a359]">
+                    <span>${sk.name} (r.${state.skills[sk.id]})</span>
+                    <span>${sk.cost} ${CLASSES[state.classId].mpName}</span>
+                  </div>
+                  <div class="text-stone-400 mt-0.5">${sk.desc}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="p-3 rounded-lg bg-[#0e1015] border border-[#2a2e3a] max-h-40 overflow-y-auto log-scroll space-y-1 text-xs">
+          ${state.combat.log.map(l => `<div>• ${l}</div>`).join('')}
+        </div>
+      </div>
+    `;
+  } else if (currentTab === 'inventory') {
+    const slotNames = { weapon: 'Ginklas', armor: 'Šarvai', accessory: 'Amuletas / Žiedas' };
+    c.innerHTML = `
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-bold text-[#d4a359]">Inventorius ir įranga</h2>
+          <span class="text-xs text-stone-400">Eleksyrai: ${state.potions} HP | ${state.mpPotions} MP | ${state.bombs} Bombos</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          ${['weapon', 'armor', 'accessory'].map(slot => {
+            const it = state.equipment[slot];
+            return `
+              <div class="p-3 rounded-lg border border-[#3a3226] bg-[#181613]">
+                <div class="text-[10px] uppercase tracking-wider text-stone-400">${slotNames[slot]}</div>
+                ${it ? `
+                  <div class="font-semibold text-sm rarity-${it.rarity} mt-1">${it.name} ${it.level ? `+${it.level}` : ''}</div>
+                  <div class="text-[11px] text-stone-300 mt-1">
+                    ${it.atk ? `ATK +${Math.round(it.atk*(1+it.level*0.16))} ` : ''}
+                    ${it.def ? `DEF +${Math.round(it.def*(1+it.level*0.16))} ` : ''}
+                    ${it.hp ? `HP +${Math.round(it.hp*(1+it.level*0.16))} ` : ''}
+                    ${it.crit ? `CRIT +${it.crit}%` : ''}
+                  </div>
+                ` : `<div class="text-xs text-stone-500 mt-1">Neuždėta</div>`}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <h3 class="text-sm font-bold text-stone-300 pt-2 border-t border-[#2a2e3a]">Kuprinė (${state.inventory.length})</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${state.inventory.length ? state.inventory.map(it => `
+            <div class="p-3 rounded-lg border border-[#2d303c] bg-[#151720] flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm rarity-${it.rarity}">${it.name}</span>
+                  <span class="text-[10px] text-stone-400">${RARITY_LABELS[it.rarity]}</span>
+                </div>
+                <div class="text-[11px] text-stone-300 mt-1">
+                  ${it.atk ? `ATK +${it.atk} ` : ''}${it.def ? `DEF +${it.def} ` : ''}${it.hp ? `HP +${it.hp} ` : ''}${it.mp ? `MP +${it.mp} ` : ''}${it.crit ? `CRIT +${it.crit}%` : ''}
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="equipItem('${it.id}')" class="rpg-btn px-3 py-1 text-xs flex-1">Užsidėti</button>
+                <button onclick="sellItem('${it.id}')" class="rpg-btn px-3 py-1 text-xs text-[#d4a359]">Parduoti (${Math.max(8, Math.round(it.price*0.5))})</button>
+              </div>
+            </div>
+          `).join('') : `<p class="text-xs text-stone-500">Kuprinė tuščia. Tyrinėk regionus arba užsuk į parduotuvę.</p>`}
+        </div>
+      </div>
+    `;
+  } else if (currentTab === 'skills') {
+    const d = getDerivedStats();
+    const statLabels = { str: 'Jėga', agi: 'Vikrumas', int: 'Intelektas', vit: 'Ištvermė' };
+    c.innerHTML = `
+      <div class="space-y-5">
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-xl font-bold text-[#d4a359]">Savybės ir statistika</h2>
+            <span class="text-xs text-[#d4a359]">Laisvi taškai: <b>${state.statPoints}</b></span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+            ${Object.keys(statLabels).map(k => `
+              <div class="p-3 rounded-lg border border-[#322e28] bg-[#161820] flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] text-stone-400">${statLabels[k]}</div>
+                  <div class="text-lg font-bold">${state.stats[k]}</div>
+                </div>
+                <button onclick="addStatPoint('${k}')" ${state.statPoints <= 0 ? 'disabled' : ''} class="rpg-btn w-7 h-7 text-sm font-bold">+</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="text-xs text-stone-400 flex flex-wrap gap-4 bg-[#12141b] p-2.5 rounded border border-[#262a36]">
+            <span>Ataka: <b class="text-stone-200">${d.atk}</b></span>
+            <span>Gynyba: <b class="text-stone-200">${d.def}</b></span>
+            <span>Kritinis: <b class="text-stone-200">${d.crit}%</b></span>
+            <span>Išvengimas: <b class="text-stone-200">${d.dodge}%</b></span>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#2a2e3a]">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-lg font-bold text-[#d4a359]">Įgūdžių medis</h3>
+            <span class="text-xs text-[#d4a359]">Įgūdžių taškai: <b>${state.skillPoints}</b></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${SKILL_TREE[state.classId].map(sk => {
+              const rank = state.skills[sk.id] || 0;
+              const can = state.skillPoints > 0 && state.level >= sk.reqLv && rank < sk.maxRank;
+              return `
+                <div class="p-3 rounded-lg border border-[#32302b] bg-[#171922] flex flex-col justify-between gap-2">
+                  <div>
+                    <div class="flex justify-between">
+                      <span class="font-semibold text-sm text-[#e9dfd0]">${sk.name}</span>
+                      <span class="text-xs text-[#d4a359]">${rank}/${sk.maxRank}</span>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-1">${sk.desc}</p>
+                    <p class="text-[11px] text-stone-500 mt-1">Kaina: ${sk.cost} ${CLASSES[state.classId].mpName} | Reik. Lv ${sk.reqLv}</p>
+                  </div>
+                  <button onclick="upgradeSkill('${sk.id}')" ${can ? '' : 'disabled'} class="rpg-btn py-1.5 text-xs">
+                    ${rank >= sk.maxRank ? 'Maksimumas' : rank === 0 ? 'Išmokti' : 'Pagerinti'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (currentTab === 'town') {
+    const innCost = 15 + state.region * 10;
+    c.innerHTML = `
+      <div class="space-y-5">
+        <div class="p-4 rounded-xl border border-[#3a3226] bg-[#191714] flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-[#d4a359]">Užeiga „Pilkasis Ąžuolas“</h2>
+            <p class="text-xs text-stone-400">Pailsėk ir visiškai atstatyk gyvybes bei maną.</p>
+          </div>
+          <button onclick="restAtInn()" class="rpg-btn-gold px-4 py-2 text-xs">Nakvynė (${innCost} aukso)</button>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-[#d4a359] mb-2">Kalvis (Įrangos tobulinimas)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${['weapon', 'armor', 'accessory'].map(slot => {
+              const it = state.equipment[slot];
+              if (!it) return `<div class="p-3 rounded-lg border border-[#262a36] text-xs text-stone-500">Lizdas tuščias</div>`;
+              const g = 45 + (it.level || 0) * 45;
+              const sh = 1 + Math.floor((it.level || 0) / 2);
+              return `
+                <div class="p-3 rounded-lg border border-[#3a3226] bg-[#171922] space-y-2">
+                  <div class="font-semibold text-xs rarity-${it.rarity}">${it.name} +${it.level || 0}</div>
+                  <div class="text-[11px] text-stone-400">Kaina: ${g} aukso, ${sh} skev.</div>
+                  <button onclick="upgradeEquipped('${slot}')" class="rpg-btn w-full py-1.5 text-xs">Tobulinti</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-sm font-bold text-[#d4a359]">Parduotuvė</h3>
+            <button onclick="refreshShop(); renderTab();" class="rpg-btn px-2.5 py-1 text-[11px]">Atnaujinti prekes</button>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button onclick="buySupply('hp')" class="rpg-btn px-3 py-1.5 text-xs">🧪 HP Eleksyras (22)</button>
+            <button onclick="buySupply('mp')" class="rpg-btn px-3 py-1.5 text-xs">💧 MP Eleksyras (20)</button>
+            <button onclick="buySupply('bomb')" class="rpg-btn px-3 py-1.5 text-xs">💣 Ugnies bomba (38)</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${shopStock.map((it, idx) => `
+              <div class="p-3 rounded-lg border border-[#2d303c] bg-[#151720] flex flex-col justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-xs rarity-${it.rarity}">${it.name}</div>
+                  <div class="text-[11px] text-stone-400 mt-1">
+                    ${it.atk ? `ATK +${it.atk} ` : ''}${it.def ? `DEF +${it.def} ` : ''}${it.hp ? `HP +${it.hp}` : ''}
+                  </div>
+                </div>
+                <button onclick="buyShopItem(${idx})" class="rpg-btn py-1.5 text-xs">Pirkti (${it.price})</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (currentTab === 'journal') {
+    c.innerHTML = `
+      <div class="space-y-4">
+        <h2 class="text-xl font-bold text-[#d4a359]">Užduočių žurnalas</h2>
+        <div class="p-3 rounded-lg border border-[#3a3226] bg-[#181613]">
+          <div class="text-[11px] uppercase tracking-wider text-[#d4a359]">Pagrindinė kronika</div>
+          <p class="text-sm text-stone-200 mt-1">
+            Nugalėti Pilkųjų Vartų Valdovą Morvaną. Pažanga: <b>${state.defeatedBosses.length} / 6</b> regionų bosai.
+          </p>
+        </div>
+        <div class="space-y-2">
+          ${state.sideQuests.map(q => {
+            const ready = !q.done && q.progress >= q.target;
+            return `
+              <div class="p-3 rounded-lg border ${q.done ? 'border-emerald-900 bg-[#121916]' : 'border-[#2f3340] bg-[#161822]'} flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <div class="font-semibold text-sm ${q.done ? 'text-emerald-400' : 'text-[#e9dfd0]'}">${q.title} ${q.done ? '✔' : ''}</div>
+                  <div class="text-xs text-stone-400">${q.desc} (${q.progress}/${q.target})</div>
+                  <div class="text-[11px] text-[#d4a359] mt-0.5">Atlygis: ${q.rewardGold} aukso, ${q.rewardXp} XP</div>
+                </div>
+                ${ready ? `<button onclick="claimQuest('${q.id}')" class="rpg-btn-gold px-3 py-1.5 text-xs">Atsiimti</button>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function renderAll() {
+  renderHUD();
+  renderTab();
+  renderLog();
+}
+
+// ============================================================
+// 9. PALEIDIMAS
+// ============================================================
+window.onload = () => {
+  renderCreation();
+};
+</script>
+</body>
+</html>
