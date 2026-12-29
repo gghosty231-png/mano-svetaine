@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kibirkštis — Arkadinis žaidimas</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud">
+      <div class="stat">
+        <span class="label">Taškai</span>
+        <strong id="score">0</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Lygis</span>
+        <strong id="level">1</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Rekordas</span>
+        <strong id="best">0</strong>
+      </div>
+      <div class="stat combo-stat" id="comboBox">
+        <span class="label">Combo</span>
+        <strong id="combo">x1</strong>
+      </div>
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="Įjungti arba išjungti garsą" title="Garsas">
+        🔊
+      </button>
+    </header>
+
+    <main class="stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="power-badges" id="powerBadges"></div>
+
+      <!-- Pradžios ekranas -->
+      <div class="overlay" id="startOverlay">
+        <div class="panel">
+          <p class="eyebrow">Arkadinis žaidimas</p>
+          <h1>Kibirkštis</h1>
+          <p class="subtitle">
+            Rink šviesos kristalus, venk meteoritų ir gauk bonusus.
+          </p>
+          <div class="legend">
+            <span><i class="dot dot-crystal"></i> Kristalas (+taškai)</span>
+            <span><i class="dot dot-meteor"></i> Meteoritas (pavojus)</span>
+            <span><i class="dot dot-shield"></i> Skydas</span>
+            <span><i class="dot dot-double"></i> 2x taškai</span>
+            <span><i class="dot dot-slow"></i> Lėtas laikas</span>
+          </div>
+          <button id="startBtn" class="btn-primary" type="button">Pradėti žaidimą</button>
+          <p class="controls-hint">Telefonu: brauk pirštu · Kompiuteriu: pele arba ← / →</p>
+        </div>
+      </div>
+
+      <!-- Pabaigos ekranas -->
+      <div class="overlay hidden" id="overOverlay">
+        <div class="panel">
+          <p class="eyebrow">Žaidimas baigtas</p>
+          <h2 id="finalScore">0</h2>
+          <p class="subtitle" id="bestMessage">Tavo rezultatas</p>
+          <button id="restartBtn" class="btn-primary" type="button">Žaisti dar kartą</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
